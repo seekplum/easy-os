@@ -6,51 +6,52 @@ all: Image
 
 Image: boot/bootsect.bin boot/setup.bin init/main.bin
 	@bximage -mode=create -hd=60 -q $(BOCHS_HOME)/os.raw
-	@dd if=boot/bootsect.bin of=$(BOCHS_HOME)/os.raw bs=512 count=1
-	@dd if=boot/setup.bin of=$(BOCHS_HOME)/os.raw bs=512 count=4 seek=1
-	@dd if=init/main.bin of=$(BOCHS_HOME)/os.raw bs=512 count=100 seek=5
+	@dd if=boot/bootsect.bin of=$(BOCHS_HOME)/os.raw bs=512 count=1 conv=notrunc
+	@dd if=boot/setup.bin of=$(BOCHS_HOME)/os.raw bs=512 count=4 seek=1 conv=notrunc
+	@dd if=init/main.bin of=$(BOCHS_HOME)/os.raw bs=512 count=100 seek=5 conv=notrunc
 
-######### Èı¸öÖ÷ÎÄ¼ş£¬Æô¶¯Çø(bootsect)¡¢¼ÓÔØÆ÷(setup)¡¢ÄÚºË(main) #########
-	
+######### ä¸‰ä¸ªä¸»æ–‡ä»¶ï¼Œå¯åŠ¨åŒº(bootsect)ã€åŠ è½½å™¨(setup)ã€å†…æ ¸(main) #########
+
 boot/bootsect.bin: boot/bootsect.s
-	@echo ÕıÔÚÉú³ÉÆô¶¯Çø bootsect.bin
+	@echo æ­£åœ¨ç”Ÿæˆå¯åŠ¨åŒº bootsect.bin
 	@nasm -I include/ -o boot/bootsect.bin boot/bootsect.s -l boot/bootsect.lst
-	
+
 boot/setup.bin: boot/setup.s
-	@echo ÕıÔÚÉú³É¼ÓÔØÆ÷ setup.bin
+	@echo æ­£åœ¨ç”ŸæˆåŠ è½½å™¨ setup.bin
 	@nasm -I include/ -o boot/setup.bin boot/setup.s -l boot/setup.lst
 
 init/main.bin: $(OBJECTS)
-	@echo ÕıÔÚÉú³ÉÄÚºË main.bin
-	@$(LD) $(OBJECTS) -Ttext 0x0 -e startup_32 -o init/main.bin.large
+	@echo æ­£åœ¨ç”Ÿæˆå†…æ ¸ main.bin
+	# @$(LD) $(OBJECTS) -Ttext 0x0 -e startup_32 -o init/main.bin.large
+	@$(LD) $(OBJECTS) -e startup_32 -o init/main.bin.large
 	@objcopy -O binary init/main.bin.large init/main.bin
 
 
-######### ÄÚºË²¿·ÖµÄ¸÷ÖÖÄ¿±êÎÄ¼ş #########
-	
+######### å†…æ ¸éƒ¨åˆ†çš„å„ç§ç›®æ ‡æ–‡ä»¶ #########
+
 boot/head.o: boot/head.s
-	@echo ÕıÔÚÉú³ÉÄÚºËµÄÍ·²¿Ä¿±êÎÄ¼ş head.o
+	@echo æ­£åœ¨ç”Ÿæˆå†…æ ¸çš„å¤´éƒ¨ç›®æ ‡æ–‡ä»¶ head.o
 	@nasm -f elf -I include/ -o boot/head.o boot/head.s -l boot/head.lst
 
 init/main.o: init/main.c
-	@echo ÕıÔÚÉú³ÉÄÚºËÄ¿±êÎÄ¼ş main.o
+	@echo æ­£åœ¨ç”Ÿæˆå†…æ ¸ç›®æ ‡æ–‡ä»¶ main.o
 	@gcc -c -fno-builtin -I include -o init/main.o init/main.c
-	
-debug/debug.o:
-	@echo ÕıÔÚÉú³Éµ÷ÊÔÄ£¿é debug
-	@cd debug && @make
 
-######### ¸÷ÖÖÃüÁî #########
+debug/debug.o:
+	@echo æ­£åœ¨ç”Ÿæˆè°ƒè¯•æ¨¡å— debug
+	@cd debug && make
+
+######### å„ç§å‘½ä»¤ #########
 
 run: Image
 	@bochs -f bochsrc.disk -q
-	
+
 brun: Image
 	@bochsdbg -f bochsrc.disk -q
-	
+
 clean:
-	@echo ÇåÀí¹¤×÷.....
-	@del /q others\bochs\os.raw*
+	@echo æ¸…ç†å·¥ä½œ.....
+	@rm -rf others/bochs/os.raw*
 	@cd boot && make clean
 	@cd debug && make clean
 	@cd init && make clean

@@ -25,7 +25,7 @@ static inline void set_cursor() {
 	outb_p(0xff & ((pos - origin) >> 1), video_port_val);
 }
 
-/* ÏòÉÏ¾í¶¯Ò»ĞĞÆÁÄ» */
+/* å‘ä¸Šå·åŠ¨ä¸€è¡Œå±å¹• */
 static void scrup(void) {
 	for (int row = 0; row < total_rows; row++) {
 		for (int column = 0; column < columns_in_bytes; column += 2) {
@@ -42,13 +42,13 @@ static void scrup(void) {
 	}
 }
 
-/* ¹éÎ»ĞĞÊ× */
+/* å½’ä½è¡Œé¦– */
 static void cr(void) {
 	pos -= x << 1;
 	x = 0;
 }
 
-/* »»ĞĞ */
+/* æ¢è¡Œ */
 static void lf(void) {
 	if (y + 1 < total_rows) {
 		y++;
@@ -111,25 +111,25 @@ void put_hex(int num, char color, char* vram) {
 	put_char(' ', color, vram);
 	vram += 2;
 
-	// Ë¢ĞÂ¹â±ê
+	// åˆ·æ–°å…‰æ ‡
 	set_cursor();
 }
 
 void dprintk(const char* str) {
 	char c;
 	while ((c = *str++)) {
-		// ls»»ĞĞ·û \n
+		// lsæ¢è¡Œç¬¦ \n
 		if (c == 10) {
 			cr();
 			lf();
 			break;
 		}
-		// cr¹éÎ»¼ü \r
+		// crå½’ä½é”® \r
 		if (c == 13) {
 			cr();
 			break;
 		}
-		// ×Ô¶¯»»ĞĞ
+		// è‡ªåŠ¨æ¢è¡Œ
 		if (x >= columns_in_chars) {
 			x -= columns_in_chars;
 			pos -= columns_in_bytes;
@@ -139,13 +139,13 @@ void dprintk(const char* str) {
 		pos += 2;
 		x++;
 	}
-	// Ë¢ĞÂ¹â±ê
+	// åˆ·æ–°å…‰æ ‡
 	set_cursor();
 	return;
 }
 
 void dprintc(char c) {
-	// ×Ô¶¯»»ĞĞ
+	// è‡ªåŠ¨æ¢è¡Œ
 	if (x >= columns_in_chars) {
 		x -= columns_in_chars;
 		pos -= columns_in_bytes;
@@ -154,7 +154,7 @@ void dprintc(char c) {
 	put_char(c, 0x07, (char*)(pos));
 	pos += 2;
 	x++;
-	// Ë¢ĞÂ¹â±ê
+	// åˆ·æ–°å…‰æ ‡
 	set_cursor();
 	return;
 }

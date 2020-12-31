@@ -1,7 +1,7 @@
 all:
 
 clean:
-	del /q *.lst
-	del /q *.bin
-	del /q *.o
-	del /q *.bin.large
+	rm -rf *.lst
+	rm -rf *.bin
+	rm -rf *.o
+	rm -rf *.bin.large
